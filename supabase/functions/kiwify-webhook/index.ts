@@ -34,10 +34,23 @@ Deno.serve(async (req) => {
     .toLowerCase();
   const pedido = String(corpo?.order_id ?? corpo?.order_ref ?? "");
 
-  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // Chave de servidor: a nova "sb_secret_..." (segredo SB_SECRET_KEY) ou, se não houver, a antiga service_role.
+  const chaveServidor = Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!chaveServidor) {
+    console.error("sem chave de servidor: crie o segredo SB_SECRET_KEY");
+    return new Response("configuração incompleta: falta SB_SECRET_KEY", { status: 500 });
+  }
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, chaveServidor, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  console.log(`aviso recebido: evento=${evento} email=${email ? "sim" : "não"} pedido=${pedido}`);
 
   // Guarda o aviso para conferência (mesmo os que não mudam nada).
-  await db.from("eventos_kiwify").insert({ evento, email, pedido, bruto: corpo });
+  const reg = await db.from("eventos_kiwify").insert({ evento, email, pedido, bruto: corpo });
+  if (reg.error) {
+    console.error("erro ao registrar evento:", reg.error.message);
+    return new Response(`erro ao registrar evento: ${reg.error.message}`, { status: 500 });
+  }
 
   if (!email) return new Response("sem e-mail no aviso", { status: 200 });
 
@@ -49,7 +62,11 @@ Deno.serve(async (req) => {
   const { error } = await db.from("alunos").upsert({
     email, ativo, ultimo_evento: evento, pedido_kiwify: pedido, atualizado_em: new Date().toISOString(),
   });
-  if (error) return new Response(`erro ao gravar: ${error.message}`, { status: 500 });
+  if (error) {
+    console.error("erro ao gravar aluno:", error.message);
+    return new Response(`erro ao gravar: ${error.message}`, { status: 500 });
+  }
+  console.log(`acesso ${ativo ? "liberado" : "bloqueado"}`);
 
   return new Response(`${email}: ${ativo ? "liberado" : "bloqueado"}`, { status: 200 });
 });
