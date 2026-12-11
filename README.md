@@ -18,3 +18,12 @@ App web instalável (PWA) com a amostra grátis do banco de questões de Crimino
 3. Envie os arquivos: o GitHub Pages publica sozinho em cerca de 1 minuto.
 
 O banco completo não fica neste repositório: ele vai para o Supabase, protegido por login (fase 4).
+
+## Fase 4: login e banco completo (Supabase + Kiwify)
+
+| Arquivo | Para que serve |
+|---|---|
+| `supabase/01_estrutura.sql` | Cria as tabelas `questoes`, `alunos` e `eventos_kiwify` e as regras de acesso (RLS): a amostra é aberta; o banco completo só aparece para e-mail ativo |
+| `supabase/functions/kiwify-webhook/index.ts` | Recebe os avisos da Kiwify e liga ou desliga o acesso do comprador |
+
+As questões completas (arquivos `02_questoes_parte*.sql`) **não ficam neste repositório público**: estão na pasta privada do projeto.

@@ -1,0 +1,3 @@
+supabase/dados/
+*.sql.privado
+banco.json
