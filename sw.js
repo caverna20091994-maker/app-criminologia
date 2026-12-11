@@ -1,6 +1,6 @@
 // Service worker: guarda o app no celular para funcionar sem internet.
 // Ao mudar qualquer arquivo, aumente a versão abaixo para os alunos receberem a atualização.
-const VERSAO = 'crim-v2';
+const VERSAO = 'crim-v3';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
