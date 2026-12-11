@@ -58,3 +58,9 @@ create policy "aluno ve a si mesmo" on public.alunos
   for select to authenticated using (email = lower(auth.jwt() ->> 'email'));
 
 -- eventos_kiwify: nenhuma regra = só a função do webhook (chave de serviço) escreve e lê.
+
+-- Permissões explícitas (projetos novos do Supabase podem não conceder por padrão).
+grant select on public.questoes to anon, authenticated;
+grant select on public.alunos to authenticated;
+grant all on public.questoes, public.alunos, public.eventos_kiwify to service_role;
+grant usage, select on all sequences in schema public to service_role;
